@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#061a2b">
+  <title>G0785 — Halcyon Chronograph</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Halcyon Chronograph home">
+        <span class="brand-mark">H<span>◉</span></span>
+        <span>HALCYON <b>CHRONOGRAPH</b><small>G0785 · TIDEPOOL SYSTEMS</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="live-dot"></span><span class="system-label">COVE SYSTEM ONLINE</span>
+        <button id="soundBtn" class="icon-btn" title="Toggle sound" aria-label="Toggle sound">♫ <span>ON</span></button>
+      </div>
+    </header>
+
+    <section id="menuScreen" class="screen menu-screen active">
+      <div class="menu-copy">
+        <div class="eyebrow"><span></span> AN EXPERIMENT IN PERFECT TIMING</div>
+        <h1>HALCYON<br><em>CHRONOGRAPH</em></h1>
+        <p class="lead">A quiet cove. Two independent clocks.<br>One perfect moment to bring the tide into sync.</p>
+        <div class="menu-buttons">
+          <button id="playBtn" class="primary-btn">PLAY GAME <span>↗</span></button>
+          <button id="levelsBtn" class="secondary-btn">LEVEL SELECT</button>
+          <button id="instructionsBtn" class="text-btn">HOW TO PLAY <span>→</span></button>
+        </div>
+        <div class="menu-foot"><span>✦</span> CALM WATERS. PRECISE MINDS.</div>
+      </div>
+      <div class="menu-art">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="art-pool"><div class="pool-core"></div><div class="art-hand"></div><div class="art-hand second"></div></div>
+        <div class="art-node node-a">NODE A <b>01</b></div><div class="art-node node-b">NODE B <b>02</b></div>
+        <div class="art-beat"><span></span> MASTER BEAT</div>
+        <div class="art-caption">SHELTERED COVE · 04° 18' N</div>
+      </div>
+      <div class="menu-bottom"><span>G0785 / BUILD 1.0</span><span>HTML5 SIMULATION</span></div>
+    </section>
+
+    <section id="levelScreen" class="screen modal-screen">
+      <div class="modal-card">
+        <div class="eyebrow">CHOOSE YOUR EXPEDITION</div><h2>SELECT LEVEL</h2>
+        <button class="level-card" data-level="1"><span class="level-num">01</span><span><b>THE QUIET COVE</b><small>Learn the rhythm · No time limit</small></span><span class="level-arrow">↗</span></button>
+        <button class="level-card" data-level="2"><span class="level-num">02</span><span><b>MOON-TIDE FINALE</b><small>Moving eddies · 90 second limit</small></span><span class="level-arrow">↗</span></button>
+        <button id="levelsBack" class="text-btn back-btn">← BACK</button>
+      </div>
+    </section>
+
+    <section id="instructionsScreen" class="screen modal-screen">
+      <div class="modal-card instructions-card">
+        <div class="eyebrow">FIELD GUIDE / 01</div><h2>READ THE WATER</h2>
+        <div class="guide-grid">
+          <div><span class="guide-icon">◉</span><b>Two chronograph nodes</b><p>Each node has its own lap-hand. Select A or B and tune its phase with the arrow keys.</p></div>
+          <div><span class="guide-icon">⟲</span><b>Split the lap-hands</b><p>SPACE toggles split control. In split mode, both nodes keep their independent timing.</p></div>
+          <div><span class="guide-icon">◌</span><b>Match the master beat</b><p>Activate a relay when its node hand enters the glowing target window and the master pulse is aligned.</p></div>
+          <div><span class="guide-icon">⇄</span><b>Change room friction</b><p>F toggles HIGH-FRICTION (slow and stable) and ZERO-FRICTION (fast and sensitive).</p></div>
+        </div>
+        <p class="guide-note">LEVEL 2: Avoid moving moon-tide eddies. A blocked relay cannot be activated. Keep an eye on the countdown.</p>
+        <button id="guideBack" class="primary-btn">GOT IT</button>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="screen game-screen">
+      <div class="game-heading">
+        <div><div class="eyebrow">SHELTERED COVE / LIVE SIMULATION</div><h2 id="levelTitle">THE QUIET COVE</h2></div>
+        <div class="game-tools"><button id="pauseBtn" class="small-btn">Ⅱ PAUSE</button><button id="restartBtn" class="small-btn">↻ RESTART</button><button id="exitBtn" class="small-btn">× EXIT</button></div>
+      </div>
+      <div class="hud-strip">
+        <div class="hud-cell"><small>SYNC PROGRESS</small><b id="progressText">0 / 4</b><div class="progress-track"><i id="progressBar"></i></div></div>
+        <div class="hud-cell"><small>MASTER BEAT</small><b id="beatText">01 <span>·</span> READY</b><div class="beat-meter"><i id="beatMeter"></i></div></div>
+        <div class="hud-cell"><small>TIME REMAINING</small><b id="timeText">∞</b></div>
+        <div class="hud-cell"><small>SCORE</small><b id="scoreText">0000</b></div>
+      </div>
+      <div class="playfield-wrap">
+        <canvas id="gameCanvas" aria-label="Interactive tidepool simulation"></canvas>
+        <div class="canvas-hint" id="canvasHint">SELECT A NODE · TUNE ITS LAP-HAND · CATCH THE MASTER BEAT</div>
+        <div id="toast" class="toast" aria-live="polite"></div>
+      </div>
+      <div class="control-dock">
+        <div class="node-control" id="nodeAControl"><span class="node-dot a"></span><div><small>CHRONOGRAPH A</small><b>NODE A</b></div><span class="node-state" id="nodeAStatus">STANDBY</span></div>
+        <div class="control-center">
+          <button id="frictionBtn" class="friction-btn high"><span>◈</span><span><small>ROOM STATE</small><b id="frictionText">HIGH-FRICTION</b></span><kbd>F</kbd></button>
+          <button id="splitBtn" class="split-btn"><span>⇄</span><span><small>CONTROL MODE</small><b id="splitText">SPLIT HANDS: ON</b></span><kbd>SPACE</kbd></button>
+        </div>
+        <div class="node-control" id="nodeBControl"><span class="node-dot b"></span><div><small>CHRONOGRAPH B</small><b>NODE B</b></div><span class="node-state" id="nodeBStatus">STANDBY</span></div>
+      </div>
+      <div class="bottom-instructions"><span><kbd>A</kbd> NODE A <kbd>D</kbd> NODE B <kbd>←</kbd><kbd>→</kbd> TUNE HAND <kbd>CLICK</kbd> ACTIVATE RELAY</span><span id="selectedLabel">ACTIVE NODE: A</span></div>
+    </section>
+
+    <section id="pauseOverlay" class="overlay">
+      <div class="overlay-card"><div class="eyebrow">SIMULATION SUSPENDED</div><h2>TAKE A BREATH.</h2><p>The cove will wait for you.</p><button id="resumeBtn" class="primary-btn">RESUME</button><button id="pauseRestartBtn" class="secondary-btn">RESTART LEVEL</button><button id="pauseExitBtn" class="text-btn">EXIT TO MENU</button></div>
+    </section>
+    <section id="resultOverlay" class="overlay">
+      <div class="overlay-card"><div id="resultIcon" class="result-icon">✦</div><div id="resultEyebrow" class="eyebrow">COVE IN HARMONY</div><h2 id="resultTitle">LEVEL COMPLETE</h2><p id="resultMessage">Every relay is aligned.</p><div class="result-score"><small>FINAL SCORE</small><b id="finalScore">0000</b></div><button id="nextBtn" class="primary-btn">NEXT LEVEL ↗</button><button id="resultRestartBtn" class="secondary-btn">PLAY AGAIN</button><button id="resultMenuBtn" class="text-btn">MAIN MENU</button></div>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
