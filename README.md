@@ -1,11 +1,12 @@
-<<<<<<< HEAD
 # G0785 — HALCYON CHRONOGRAPH
 
-A polished, browser-based 2D simulation puzzle set in a sheltered cove. Operate two independent tidepool chronographs, split their lap-hands, and synchronize staggered relays to the central master beat.
+Repository: `Halcyon-ChronographG2`
+
+A browser-based 2D timing puzzle set in a sheltered cove. Operate two tidepool chronographs and synchronize their relays with the central master beat. The game includes a visual, guided trial before the main levels.
 
 ## Objective
 
-Synchronize every relay before the simulation ends. Each relay belongs to Node A or Node B and has its own target phase. Select the correct node, tune its lap-hand, and activate its relay during the master beat window.
+Synchronize every relay. Select Node A or B, tune its lap-hand toward the relay target, then activate the relay when the master beat is aligned. The guided Trial Run uses arrows and highlighted controls to lead you through the actions.
 
 ## Features
 
@@ -14,7 +15,9 @@ Synchronize every relay before the simulation ends. Each relay belongs to Node A
 - Split-hand / linked-control mode.
 - High-friction and zero-friction room states with different tuning increments and visual treatments.
 - Central pulsing master beat and relay timing windows.
-- Level 2 moving moon-tide eddies that dynamically block relay paths.
+- Guided Trial Run with in-game visual prompts.
+- On-screen tuning and relay activation buttons for mouse and touch play.
+- Gentle moving moon-tide eddy in Level 2.
 - Countdown, score, progress HUD, pause, restart, win and lose states.
 - Responsive layout for desktop, laptop and mobile browser sizes.
 - Optional synthesized sound cues; no external audio assets required.
@@ -43,9 +46,12 @@ Synchronize every relay before the simulation ends. Each relay belongs to Node A
 
 ### Mouse
 - Click a node or its status card to select it.
-- Click a relay marker on the connecting path to attempt synchronization.
+- Click **TUNE LEFT** or **TUNE RIGHT** to adjust the selected lap-hand.
+- Click **ACTIVATE RELAY** to attempt the next available relay. You can also click a relay marker in the playfield.
 - Use the friction and split controls in the lower control dock.
 - Use menu, pause, restart and level buttons to navigate.
+
+The on-screen controls also work with touch input on mobile devices.
 
 ## Room states
 
@@ -54,11 +60,14 @@ Synchronize every relay before the simulation ends. Each relay belongs to Node A
 
 ## Levels
 
+### Trial Run — Guided practice
+Two relays, no countdown and a six-step visual coach. Follow the dotted arrow and click the highlighted controls to practice selecting nodes, tuning hands, waiting for the beat and activating relays.
+
 ### Level 1 — The Quiet Cove
-Four staggered relays, no moving eddies and no countdown. Learn to select each node, tune its phase and catch the master beat.
+Three relays, no moving eddies and no countdown. Practice at a relaxed pace with a wide timing window.
 
 ### Level 2 — Moon-Tide Finale
-Six relays, a 90-second countdown and three moving receding moon-tide eddies. Eddies move across the cove and temporarily block relay routes. Wait for a clear route before attempting a relay.
+Four relays, a 180-second countdown and one slow-moving eddy that can temporarily block a route. Wait for a clear route before attempting a blocked relay.
 
 ## Run locally
 
@@ -82,9 +91,6 @@ Halcyon-Chronograph/
 
 ## Gameplay notes
 
-A relay succeeds only when its assigned node's lap-hand is close to that relay's target phase **and** the master beat indicator is inside its highlighted timing window. A blocked relay cannot be activated. A successful relay awards score; a mistimed attempt incurs a small score penalty.
+A relay succeeds when its assigned node's lap-hand is near the target phase and the master beat is inside its timing window. A blocked relay cannot be activated. A successful relay awards score; a mistimed attempt incurs a small score penalty.
 
 The simulation is intentionally deterministic in its core timing rules, while water animation and eddy movement provide a changing visual environment.
-=======
-# Halcyon-ChronographG2
->>>>>>> f29c2c55c1bb618b3350d281c8e8143ab52da9eb
