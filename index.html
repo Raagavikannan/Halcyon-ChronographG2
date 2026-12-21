@@ -48,8 +48,8 @@
       <div class="modal-card">
         <div class="eyebrow">CHOOSE YOUR EXPEDITION</div><h2>SELECT LEVEL</h2>
         <button class="level-card" data-level="0"><span class="level-num">00</span><span><b>TRIAL RUN</b><small>Guided practice · Learn every control</small></span><span class="level-arrow">↗</span></button>
-        <button class="level-card" data-level="1"><span class="level-num">01</span><span><b>THE QUIET COVE</b><small>Learn the rhythm · No time limit</small></span><span class="level-arrow">↗</span></button>
-        <button class="level-card" data-level="2"><span class="level-num">02</span><span><b>MOON-TIDE FINALE</b><small>Moving eddies · 90 second limit</small></span><span class="level-arrow">↗</span></button>
+        <button class="level-card" data-level="1"><span class="level-num">01</span><span><b>THE QUIET COVE</b><small>Learn the rhythm · 3 easy relays · No time limit</small></span><span class="level-arrow">↗</span></button>
+        <button class="level-card" data-level="2"><span class="level-num">02</span><span><b>MOON-TIDE FINALE</b><small>Gentle eddy · 180 second limit</small></span><span class="level-arrow">↗</span></button>
         <button id="levelsBack" class="text-btn back-btn">← BACK</button>
       </div>
     </section>
@@ -96,12 +96,18 @@
       <div class="control-dock">
         <div class="node-control" id="nodeAControl"><span class="node-dot a"></span><div><small>CHRONOGRAPH A</small><b>NODE A</b></div><span class="node-state" id="nodeAStatus">STANDBY</span></div>
         <div class="control-center">
+          <button id="tuneLeftBtn" class="tune-btn" title="Tune lap-hand left" aria-label="Tune lap-hand left"><span>←</span><small>TUNE LEFT</small></button>
           <button id="frictionBtn" class="friction-btn high"><span>◈</span><span><small>ROOM STATE</small><b id="frictionText">HIGH-FRICTION</b></span><kbd>F</kbd></button>
           <button id="splitBtn" class="split-btn"><span>⇄</span><span><small>CONTROL MODE</small><b id="splitText">SPLIT HANDS: ON</b></span><kbd>SPACE</kbd></button>
+          <button id="tuneRightBtn" class="tune-btn" title="Tune lap-hand right" aria-label="Tune lap-hand right"><span>→</span><small>TUNE RIGHT</small></button>
         </div>
         <div class="node-control" id="nodeBControl"><span class="node-dot b"></span><div><small>CHRONOGRAPH B</small><b>NODE B</b></div><span class="node-state" id="nodeBStatus">STANDBY</span></div>
       </div>
-      <div class="bottom-instructions"><span><kbd>A</kbd> NODE A <kbd>D</kbd> NODE B <kbd>←</kbd><kbd>→</kbd> TUNE HAND <kbd>CLICK</kbd> ACTIVATE RELAY</span><span id="selectedLabel">ACTIVE NODE: A</span></div>
+      <div class="bottom-instructions">
+        <span><kbd>A</kbd> NODE A <kbd>D</kbd> NODE B <kbd>←</kbd><kbd>→</kbd> TUNE HAND <kbd>CLICK</kbd> ACTIVATE RELAY</span>
+        <button id="activateRelayBtn" class="activate-relay-btn"><span>◉</span><b>ACTIVATE RELAY</b></button>
+        <span id="selectedLabel">ACTIVE NODE: A</span>
+      </div>
     </section>
 
     <section id="pauseOverlay" class="overlay">
