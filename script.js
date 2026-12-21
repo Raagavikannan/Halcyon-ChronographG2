@@ -14,9 +14,9 @@
     trialStep:0
   };
   const levels = {
-    0:{title:"TRIAL RUN",count:3,period:3.5,time:Infinity,window:.43,eddy:0},
-    1:{title:"THE QUIET COVE",count:4,period:3.5,time:Infinity,window:.43,eddy:0},
-    2:{title:"MOON-TIDE FINALE",count:6,period:2.8,time:90,window:.25,eddy:3}
+    0:{title:"TRIAL RUN",count:2,period:4.8,time:Infinity,window:.68,eddy:0},
+    1:{title:"THE QUIET COVE",count:3,period:4.5,time:Infinity,window:.62,eddy:0},
+    2:{title:"MOON-TIDE FINALE",count:4,period:4,time:180,window:.45,eddy:1}
   };
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const norm=(a)=>((a%TAU)+TAU)%TAU;
@@ -25,17 +25,17 @@
   function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");state.toastTimer=1.5;}
   function sound(f=440,d=.08){if(!state.sound)return;try{state.audio ||= new (window.AudioContext||window.webkitAudioContext)();const o=state.audio.createOscillator(),g=state.audio.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(.045,state.audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,state.audio.currentTime+d);o.connect(g);g.connect(state.audio.destination);o.start();o.stop(state.audio.currentTime+d);}catch(e){}}
   function makeRelays(){const cfg=levels[state.level];state.relays=[];for(let i=0;i<cfg.count;i++){const node=i%2===0?"A":"B";const target=norm((i*1.47)+(node==="A"?-.9:1.15));state.relays.push({id:i,node,target,done:false,phaseOffset:0,blocked:false,flash:0});}}
-  function makeEddies(){state.eddies=[];for(let i=0;i<levels[state.level].eddy;i++){state.eddies.push({x:.5+Math.cos(i*2.1)*.2,y:.5+Math.sin(i*2.1)*.19,r:.052+i*.006,angle:i*2.4,speed:.5+i*.13,orbit:.2+i*.025,phase:i*2.1});}}
+  function makeEddies(){state.eddies=[];for(let i=0;i<levels[state.level].eddy;i++){state.eddies.push({x:.5+Math.cos(i*2.1)*.2,y:.5+Math.sin(i*2.1)*.19,r:.052+i*.006,angle:i*2.4,speed:.22+i*.05,orbit:.14+i*.018,phase:i*2.1});}}
   const trialSteps=[
     {title:"CLICK NODE A",icon:"A",target:"A"},
-    {title:"TUNE NODE A",icon:"←",target:"relay"},
+    {title:"TUNE NODE A",icon:"←",target:"tune"},
     {title:"WAIT FOR THE PULSE",icon:"◉",target:"master"},
     {title:"CLICK THE RELAY",icon:"↗",target:"relay"},
     {title:"CLICK NODE B",icon:"B",target:"B"},
     {title:"COMPLETE THE RELAYS",icon:"✓",target:"relay"}
   ];
   function clearTrialTargets(){
-    ["nodeAControl","nodeBControl","splitBtn","frictionBtn"].forEach(id=>$(id).classList.remove("trial-target","trial-target-purple"));
+    ["nodeAControl","nodeBControl","splitBtn","frictionBtn","tuneLeftBtn","tuneRightBtn","activateRelayBtn"].forEach(id=>$(id).classList.remove("trial-target","trial-target-purple"));
   }
   function setTrialArrow(target){
     const wrap=$("gameCanvas").getBoundingClientRect();
@@ -61,7 +61,8 @@
     if(current.target==="A")$("nodeAControl").classList.add("trial-target");
     if(current.target==="B")$("nodeBControl").classList.add("trial-target-purple");
     if(current.target==="split")$("splitBtn").classList.add("trial-target");
-    if(current.target==="master")$("frictionBtn").classList.add("trial-target-purple");
+    if(current.target==="tune"){$("tuneLeftBtn").classList.add("trial-target");$("tuneRightBtn").classList.add("trial-target");}
+    if(current.target==="relay")$("activateRelayBtn").classList.add("trial-target");
     setTrialArrow(current.target);
     $("trialArrow").classList.toggle("show",current.target==="A"||current.target==="B"||current.target==="master"||current.target==="relay");
   }
@@ -83,7 +84,7 @@
     if(state.level===0&&n==="A"&&state.trialStep===0)showTrialStep(1);
     if(state.level===0&&n==="B"&&state.trialStep===4)showTrialStep(5);
   }
-  function tune(dir,n=state.selected){const amount=(state.friction==="high"?.16:.29)*dir;const targets=state.split?[n]:["A","B"];targets.forEach(key=>{state.nodes[key].phase=norm(state.nodes[key].phase+amount);state.nodes[key].stable=0;});state.score=Math.max(0,state.score-1);updateHud();if(state.level===0&&n==="A"&&state.trialStep===1)showTrialStep(2);}
+  function tune(dir,n=state.selected){const amount=(state.friction==="high"?.24:.38)*dir;const targets=state.split?[n]:["A","B"];targets.forEach(key=>{state.nodes[key].phase=norm(state.nodes[key].phase+amount);state.nodes[key].stable=0;});state.score=Math.max(0,state.score-1);updateHud();if(state.level===0&&n==="A"&&state.trialStep===1)showTrialStep(2);}
   function splitControl(){state.split=!state.split;toast(state.split?"LAP-HANDS SPLIT · INDEPENDENT":"LINKED CONTROL · BOTH NODES");updateHud();sound(520);}
   function masterPhase(){return norm((state.elapsed/levels[state.level].period)*TAU);}
   function isBeatWindow(){const p=masterPhase();return Math.abs(angleDiff(p,Math.PI*1.5))<levels[state.level].window;}
@@ -108,7 +109,7 @@
   function drawMaster(p){const pulse=(Math.sin(state.elapsed*TAU/levels[state.level].period)+1)/2;ctx.beginPath();ctx.arc(p.M.x,p.M.y,p.M.r+8+pulse*8,0,TAU);ctx.strokeStyle=`rgba(185,157,255,${.18+pulse*.3})`;ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(p.M.x,p.M.y,p.M.r,0,TAU);ctx.fillStyle="#182d50";ctx.fill();ctx.strokeStyle="#b69aff";ctx.lineWidth=2;ctx.shadowBlur=18;ctx.shadowColor="#b69aff";ctx.stroke();ctx.shadowBlur=0;ctx.beginPath();ctx.arc(p.M.x,p.M.y,p.M.r*.68,-Math.PI/2,-Math.PI/2+masterPhase());ctx.strokeStyle="#d2c3ff";ctx.lineWidth=4;ctx.stroke();ctx.fillStyle="#e9e0ff";ctx.font="bold 9px DM Mono, monospace";ctx.textAlign="center";ctx.fillText("MASTER",p.M.x,p.M.y-4);ctx.fillText("BEAT",p.M.x,p.M.y+9);}
   function drawEddies(m){state.eddies.forEach((e,i)=>{const x=e.x*m.w,y=e.y*m.h,r=e.r*m.w*(1+Math.sin(state.elapsed*2+i)*.08);const grad=ctx.createRadialGradient(x,y,2,x,y,r);grad.addColorStop(0,"rgba(151,123,255,.28)");grad.addColorStop(1,"rgba(120,105,220,0)");ctx.fillStyle=grad;ctx.beginPath();ctx.arc(x,y,r*1.5,0,TAU);ctx.fill();ctx.strokeStyle="#a78cffaa";ctx.lineWidth=2;ctx.setLineDash([5,7]);ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(x,y,r*.48,e.angle,e.angle+Math.PI*1.45);ctx.strokeStyle="#d1c4ff";ctx.lineWidth=2;ctx.stroke();ctx.fillStyle="#c8b8ff";ctx.font="8px DM Mono, monospace";ctx.textAlign="center";ctx.fillText("EDDY",x,y-r-8);});}
   function render(){const m=metrics(),p=positions();drawBackground(m);const a=p.A,b=p.B,c=p.M;ctx.lineWidth=3;ctx.setLineDash([6,9]);ctx.strokeStyle="#5bb9b355";ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(c.x,c.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);state.relays.forEach(r=>drawRelay(r,p));drawMaster(p);drawPool(a.x,a.y,a.r,state.selected==="A","#66f0df","NODE A",state.nodes.A.phase);drawPool(b.x,b.y,b.r,state.selected==="B","#b69aff","NODE B",state.nodes.B.phase);drawEddies(m);state.particles=state.particles.filter(q=>q.life>0);state.particles.forEach(q=>{ctx.globalAlpha=clamp(q.life,0,1);ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,2.5,0,TAU);ctx.fill();});ctx.globalAlpha=1;const phase=masterPhase();$("beatMeter").style.width=`${(phase/TAU)*100}%`;requestAnimationFrame(render);}
-  function update(dt){if(!state.running||state.paused)return;state.elapsed+=dt;if(state.time!==Infinity){state.time-=dt;if(state.time<=0){state.time=0;finish(false);}}if(state.level===0&&state.trialStep===2&&isBeatWindow())showTrialStep(3);const speed=state.friction==="high"?.55:1.18;for(const key of ["A","B"]){const node=state.nodes[key];node.phase=norm(node.phase+dt*speed*(key==="A"?1:-.92));node.stable=Math.min(1,node.stable+dt);}state.eddies.forEach(e=>{e.angle+=dt*e.speed;e.x=.5+Math.cos(e.angle+e.phase)*e.orbit;e.y=.5+Math.sin(e.angle*.82+e.phase)*e.orbit*.78;});state.particles.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;});if(state.toastTimer>0){state.toastTimer-=dt;if(state.toastTimer<=0)$("toast").classList.remove("show");}if(Math.floor(state.elapsed/levels[state.level].period)!==state.beat){state.beat=Math.floor(state.elapsed/levels[state.level].period);sound(520,.035);}updateHud();}
+  function update(dt){if(!state.running||state.paused)return;state.elapsed+=dt;if(state.time!==Infinity){state.time-=dt;if(state.time<=0){state.time=0;finish(false);}}if(state.level===0&&state.trialStep===2&&isBeatWindow())showTrialStep(3);const speed=state.friction==="high"?.38:.82;for(const key of ["A","B"]){const node=state.nodes[key];node.phase=norm(node.phase+dt*speed*(key==="A"?1:-.92));node.stable=Math.min(1,node.stable+dt);}state.eddies.forEach(e=>{e.angle+=dt*e.speed;e.x=.5+Math.cos(e.angle+e.phase)*e.orbit;e.y=.5+Math.sin(e.angle*.82+e.phase)*e.orbit*.78;});state.particles.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;});if(state.toastTimer>0){state.toastTimer-=dt;if(state.toastTimer<=0)$("toast").classList.remove("show");}if(Math.floor(state.elapsed/levels[state.level].period)!==state.beat){state.beat=Math.floor(state.elapsed/levels[state.level].period);sound(520,.035);}updateHud();}
   function loop(t){const dt=Math.min(.04,(t-state.last)/1000||0);state.last=t;update(dt);requestAnimationFrame(loop);}
   function attemptAt(x,y){const p=positions();let best=null,dist=Infinity;state.relays.filter(r=>!r.done).forEach(r=>{const n=p[r.node],m=p.M,cx=(n.x+m.x)/2,cy=(n.y+m.y)/2,d=Math.hypot(x-cx,y-cy);if(d<dist){best=r;dist=d;}});if(best&&dist<Math.max(48,metrics().scale*65))activateRelay(best);else{const dA=Math.hypot(x-p.A.x,y-p.A.y),dB=Math.hypot(x-p.B.x,y-p.B.y);if(Math.min(dA,dB)<p.A.r*1.4)selectNode(dA<dB?"A":"B");}}
   canvas.addEventListener("click",e=>{if(!state.running||state.paused)return;const r=canvas.getBoundingClientRect();attemptAt(e.clientX-r.left,e.clientY-r.top);});
@@ -116,6 +117,8 @@
   $("soundBtn").onclick=()=>{state.sound=!state.sound;$("soundBtn").innerHTML=state.sound?'♫ <span>ON</span>':'♫ <span>OFF</span>';};
   $("pauseBtn").onclick=togglePause;$("resumeBtn").onclick=togglePause;$("restartBtn").onclick=()=>startLevel(state.level);$("pauseRestartBtn").onclick=()=>startLevel(state.level);$("exitBtn").onclick=()=>{state.running=false;$("pauseOverlay").classList.remove("show");showScreen("menuScreen");};$("pauseExitBtn").onclick=()=>{state.running=false;$("pauseOverlay").classList.remove("show");showScreen("menuScreen");};
   $("frictionBtn").onclick=toggleFriction;$("splitBtn").onclick=splitControl;$("nodeAControl").onclick=()=>selectNode("A");$("nodeBControl").onclick=()=>selectNode("B");
+  $("tuneLeftBtn").onclick=()=>tune(-1);$("tuneRightBtn").onclick=()=>tune(1);
+  $("activateRelayBtn").onclick=()=>{const next=state.relays.find(r=>!r.done);if(next)activateRelay(next);else toast("ALL RELAYS SYNCHRONIZED");};
   $("nextBtn").onclick=()=>startLevel(state.level===0?1:2);$("resultRestartBtn").onclick=()=>startLevel(state.level);$("resultMenuBtn").onclick=()=>{$("resultOverlay").classList.remove("show");showScreen("menuScreen");};$("resultOverlay").addEventListener("click",e=>{if(e.target===$("resultOverlay")){}});
   window.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();if(e.key==="Escape"){togglePause();return;}if(!state.running||state.paused)return;const k=e.key.toLowerCase();if(k==="a")selectNode("A");else if(k==="d")selectNode("B");else if(k===" " )splitControl();else if(k==="f")toggleFriction();else if(k==="r")startLevel(state.level);else if(k==="arrowleft")tune(-1);else if(k==="arrowright")tune(1);else if(k==="enter"){const next=state.relays.find(r=>!r.done);if(next)activateRelay(next);}});
   window.addEventListener("resize",resize);
