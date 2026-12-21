@@ -47,6 +47,7 @@
     <section id="levelScreen" class="screen modal-screen">
       <div class="modal-card">
         <div class="eyebrow">CHOOSE YOUR EXPEDITION</div><h2>SELECT LEVEL</h2>
+        <button class="level-card" data-level="0"><span class="level-num">00</span><span><b>TRIAL RUN</b><small>Guided practice · Learn every control</small></span><span class="level-arrow">↗</span></button>
         <button class="level-card" data-level="1"><span class="level-num">01</span><span><b>THE QUIET COVE</b><small>Learn the rhythm · No time limit</small></span><span class="level-arrow">↗</span></button>
         <button class="level-card" data-level="2"><span class="level-num">02</span><span><b>MOON-TIDE FINALE</b><small>Moving eddies · 90 second limit</small></span><span class="level-arrow">↗</span></button>
         <button id="levelsBack" class="text-btn back-btn">← BACK</button>
@@ -80,6 +81,15 @@
       </div>
       <div class="playfield-wrap">
         <canvas id="gameCanvas" aria-label="Interactive tidepool simulation"></canvas>
+        <div id="trialGuide" class="trial-guide" aria-live="polite">
+          <span id="trialStepIcon" class="trial-step-icon">A</span>
+          <div><b id="trialStepTitle">SELECT NODE A</b><small id="trialStepLabel">TRIAL · STEP 1 / 6</small></div>
+        </div>
+        <svg id="trialArrow" class="trial-arrow" aria-hidden="true">
+          <defs><marker id="trialArrowHead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z"></path></marker></defs>
+          <path id="trialArrowPath" d="" marker-end="url(#trialArrowHead)"></path>
+          <circle id="trialArrowDot" cx="0" cy="0" r="6"></circle>
+        </svg>
         <div class="canvas-hint" id="canvasHint">SELECT A NODE · TUNE ITS LAP-HAND · CATCH THE MASTER BEAT</div>
         <div id="toast" class="toast" aria-live="polite"></div>
       </div>
